@@ -1,0 +1,27 @@
+Java Programming added successfully!
+Python Programming added successfully!
+
+User Type: Student
+User ID: 1
+User Name: Subham
+
+--- Library Books ---
+Book ID: 101
+Book Name: Java Programming
+Author: James Gosling
+Available: true
+
+Book ID: 102
+Book Name: Python Programming
+Author: Guido van Rossum
+Available: true
+
+Subham borrowed Java Programming
+
+Java Programming returned successfully!
+
+--- Library Books ---
+Book ID: 101
+Book Name: Java Programming
+Author: James Gosling
+Available: true
