@@ -1,0 +1,9 @@
+The Employee Management System is a menu-driven Java application that manages employee records using an ArrayList collection.
+
+The system allows users to:
+- Add employee details (ID, Name, Department, Salary)
+- Display all employee records
+- Search for an employee by ID
+- Save employee data to a text file
+- Load employee data from a text file
+- Handle invalid inputs using exception handling
