@@ -12,3 +12,14 @@ Enter Employee Name: Rahul
 Enter Department: IT
 Enter Salary: 45000
 Employee added successfully!
+
+Display employees
+Enter your choice: 2
+
+--- Employee Records ---
+ID: 101, Name: Rahul, Department: IT, Salary: 45000.0
+
+
+Save employee records
+Enter your choice: 4
+Employee data saved successfully!
