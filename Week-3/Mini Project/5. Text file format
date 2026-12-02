@@ -1,0 +1,23 @@
+The program automatically creates employees.txt.
+
+Example:
+101|Rahul|IT|45000.0
+102|Priya|HR|55000.0
+103|Amit|Finance|60000.0
+
+
+6. How to run the project
+1. Open your Java IDE (Eclipse, IntelliJ IDEA, or VS Code).
+2. Create a Java file named EmployeeManagementSystem.java.
+3. Copy and paste the complete code.
+4. Run the program.
+5. Add employee records.
+6. Select option 4 to save records.
+7. Select option 5 to load records from the text file.
+Using the terminal:
+javac EmployeeManagementSystem.java
+java EmployeeManagementSystem
+
+
+7. Conclusion
+The Employee Management System demonstrates the practical use of Java Collections and File I/O. It stores employee information using ArrayList, saves and loads records using text files, and uses exception handling to manage invalid inputs and file errors.
