@@ -1,0 +1,9 @@
+2. Concepts used
+Java concept	Purpose
+ArrayList	Store employee records
+Class and Object	Represent employee details
+Scanner	Read user input
+FileWriter	Save data to a file
+BufferedReader	Read data from a file
+try-catch	Handle exceptions
+ArrayList iteration	Display and search records
