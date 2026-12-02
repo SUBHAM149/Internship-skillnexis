@@ -1,0 +1,14 @@
+===== Employee Management System =====
+1. Add Employee
+2. Display Employees
+3. Search Employee
+4. Save Employees
+5. Load Employees
+6. Exit
+
+Enter your choice: 1
+Enter Employee ID: 101
+Enter Employee Name: Rahul
+Enter Department: IT
+Enter Salary: 45000
+Employee added successfully!
