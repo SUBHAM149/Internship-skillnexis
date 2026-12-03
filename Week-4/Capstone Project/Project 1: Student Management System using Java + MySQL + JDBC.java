@@ -680,8 +680,6 @@ This project demonstrates practical knowledge of Java OOP, JDBC, MVC architectur
 Project completion
 0%
 
-
-
 0 of 10 tasks completed
 [ ] Create MySQL database and students table
 [ ] Download and configure MySQL Connector/J
@@ -695,3 +693,392 @@ Project completion
 [ ] Capture screenshots and prepare README
 
 Important: This is the complete console-based version of your first capstone project. Swing/JavaFX GUI and automated tests can be added as enhancements.
+
+
+1. GUI design
+The application will have:
+- Dashboard with student statistics.
+- Add Student form.
+- View Students table.
+- Search Student.
+- Update Student.
+- Delete Student.
+
+
+
+
+
+
+
+
+github.com
+
+
+2. Update your project structure
+Add a new GUI package:
+StudentManagementSystem/
+│
+├── src/
+│   ├── model/
+│   │   └── Student.java
+│   ├── database/
+│   │   └── DBConnection.java
+│   ├── dao/
+│   │   └── StudentDAO.java
+│   ├── controller/
+│   │   └── StudentController.java
+│   ├── view/
+│   │   └── Main.java
+│   └── gui/
+│       └── StudentDashboard.java
+│
+└── lib/
+    └── mysql-connector-j.jar
+
+
+3. Create StudentDashboard.java
+Location: src/gui/StudentDashboard.java
+
+package gui;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.util.List;
+
+import controller.StudentController;
+import model.Student;
+
+public class StudentDashboard extends JFrame {
+
+    private StudentController controller =
+            new StudentController();
+
+    private JTextField nameField, emailField,
+            courseField, marksField, searchField;
+
+    private JTable table;
+    private DefaultTableModel tableModel;
+
+    public StudentDashboard() {
+
+        setTitle("Student Management System");
+        setSize(1000, 650);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        getContentPane().setBackground(
+                new Color(240, 244, 250));
+
+        createDashboard();
+
+        loadStudents();
+
+        setVisible(true);
+    }
+
+    private void createDashboard() {
+
+        JPanel mainPanel = new JPanel(new BorderLayout(15, 15));
+        mainPanel.setBackground(new Color(240, 244, 250));
+        mainPanel.setBorder(
+                BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        JLabel title = new JLabel("Student Management Dashboard");
+        title.setFont(new Font("Arial", Font.BOLD, 25));
+        title.setForeground(new Color(30, 50, 90));
+
+        mainPanel.add(title, BorderLayout.NORTH);
+
+        JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
+        centerPanel.setOpaque(false);
+
+        // Student form
+        JPanel formPanel = new JPanel(new GridLayout(5, 2, 10, 10));
+        formPanel.setBorder(
+                BorderFactory.createTitledBorder("Student Details"));
+        formPanel.setBackground(Color.WHITE);
+
+        nameField = new JTextField();
+        emailField = new JTextField();
+        courseField = new JTextField();
+        marksField = new JTextField();
+        searchField = new JTextField();
+
+        formPanel.add(new JLabel("Name:"));
+        formPanel.add(nameField);
+
+        formPanel.add(new JLabel("Email:"));
+        formPanel.add(emailField);
+
+        formPanel.add(new JLabel("Course:"));
+        formPanel.add(courseField);
+
+        formPanel.add(new JLabel("Marks:"));
+        formPanel.add(marksField);
+
+        formPanel.add(new JLabel("Student ID:"));
+        formPanel.add(searchField);
+
+        centerPanel.add(formPanel, BorderLayout.NORTH);
+
+        // Table
+        tableModel = new DefaultTableModel(
+                new String[]{"ID", "Name", "Email", "Course", "Marks"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        table = new JTable(tableModel);
+        table.setRowHeight(25);
+
+        JScrollPane scrollPane = new JScrollPane(table);
+
+        centerPanel.add(scrollPane, BorderLayout.CENTER);
+
+        // Buttons
+        JPanel buttonPanel = new JPanel(
+                new FlowLayout(FlowLayout.CENTER, 12, 10));
+        buttonPanel.setOpaque(false);
+
+        JButton addButton = new JButton("Add Student");
+        JButton viewButton = new JButton("View Students");
+        JButton updateButton = new JButton("Update Student");
+        JButton deleteButton = new JButton("Delete Student");
+        JButton searchButton = new JButton("Search Student");
+        JButton clearButton = new JButton("Clear");
+
+        buttonPanel.add(addButton);
+        buttonPanel.add(viewButton);
+        buttonPanel.add(updateButton);
+        buttonPanel.add(deleteButton);
+        buttonPanel.add(searchButton);
+        buttonPanel.add(clearButton);
+
+        centerPanel.add(buttonPanel, BorderLayout.SOUTH);
+
+        mainPanel.add(centerPanel, BorderLayout.CENTER);
+
+        add(mainPanel);
+
+        // Button actions
+        addButton.addActionListener(e -> addStudent());
+        viewButton.addActionListener(e -> loadStudents());
+        updateButton.addActionListener(e -> updateStudent());
+        deleteButton.addActionListener(e -> deleteStudent());
+        searchButton.addActionListener(e -> searchStudent());
+        clearButton.addActionListener(e -> clearFields());
+
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() &&
+                    table.getSelectedRow() != -1) {
+                int row = table.getSelectedRow();
+
+                searchField.setText(
+                        tableModel.getValueAt(row, 0).toString());
+                nameField.setText(
+                        tableModel.getValueAt(row, 1).toString());
+                emailField.setText(
+                        tableModel.getValueAt(row, 2).toString());
+                courseField.setText(
+                        tableModel.getValueAt(row, 3).toString());
+                marksField.setText(
+                        tableModel.getValueAt(row, 4).toString());
+            }
+        });
+    }
+
+    private boolean validateFields() {
+        String name = nameField.getText().trim();
+        String email = emailField.getText().trim();
+        String course = courseField.getText().trim();
+
+        try {
+            double marks = Double.parseDouble(
+                    marksField.getText().trim());
+
+            if (name.isEmpty() || email.isEmpty()
+                    || course.isEmpty()
+                    || !email.matches(
+                    "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
+                    || !Double.isFinite(marks)
+                    || marks < 0 || marks > 100) {
+
+                JOptionPane.showMessageDialog(
+                        this, "Enter valid student details!");
+                return false;
+            }
+
+            return true;
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(
+                    this, "Marks must be a valid number!");
+            return false;
+        }
+    }
+
+    private void addStudent() {
+
+        if (!validateFields()) return;
+
+        boolean result = controller.addStudent(
+                nameField.getText().trim(),
+                emailField.getText().trim(),
+                courseField.getText().trim(),
+                Double.parseDouble(marksField.getText().trim())
+        );
+
+        if (result) {
+            JOptionPane.showMessageDialog(
+                    this, "Student added successfully!");
+            clearFields();
+            loadStudents();
+        } else {
+            JOptionPane.showMessageDialog(
+                    this, "Unable to add student!");
+        }
+    }
+
+    private void loadStudents() {
+
+        tableModel.setRowCount(0);
+
+        List<Student> students = controller.viewStudents();
+
+        for (Student s : students) {
+            tableModel.addRow(new Object[]{
+                    s.getId(),
+                    s.getName(),
+                    s.getEmail(),
+                    s.getCourse(),
+                    s.getMarks()
+            });
+        }
+    }
+
+    private void searchStudent() {
+
+        try {
+            int id = Integer.parseInt(
+                    searchField.getText().trim());
+
+            Student s = controller.searchStudent(id);
+
+            if (s != null) {
+                nameField.setText(s.getName());
+                emailField.setText(s.getEmail());
+                courseField.setText(s.getCourse());
+                marksField.setText(
+                        String.valueOf(s.getMarks()));
+            } else {
+                JOptionPane.showMessageDialog(
+                        this, "Student not found!");
+            }
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(
+                    this, "Enter a valid Student ID!");
+        }
+    }
+
+    private void updateStudent() {
+
+        if (!validateFields()) return;
+
+        try {
+            int id = Integer.parseInt(
+                    searchField.getText().trim());
+
+            boolean result = controller.updateStudent(
+                    id,
+                    nameField.getText().trim(),
+                    emailField.getText().trim(),
+                    courseField.getText().trim(),
+                    Double.parseDouble(marksField.getText().trim())
+            );
+
+            if (result) {
+                JOptionPane.showMessageDialog(
+                        this, "Student updated successfully!");
+                clearFields();
+                loadStudents();
+            } else {
+                JOptionPane.showMessageDialog(
+                        this, "Student not found or update failed!");
+            }
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(
+                    this, "Enter a valid Student ID!");
+        }
+    }
+
+    private void deleteStudent() {
+
+        try {
+            int id = Integer.parseInt(
+                    searchField.getText().trim());
+
+            int confirm = JOptionPane.showConfirmDialog(
+                    this,
+                    "Are you sure you want to delete this student?",
+                    "Confirm Delete",
+                    JOptionPane.YES_NO_OPTION
+            );
+
+            if (confirm == JOptionPane.YES_OPTION) {
+
+                boolean result = controller.deleteStudent(id);
+
+                if (result) {
+                    JOptionPane.showMessageDialog(
+                            this, "Student deleted successfully!");
+                    clearFields();
+                    loadStudents();
+                } else {
+                    JOptionPane.showMessageDialog(
+                            this, "Student not found!");
+                }
+            }
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(
+                    this, "Enter a valid Student ID!");
+        }
+    }
+
+    private void clearFields() {
+        nameField.setText("");
+        emailField.setText("");
+        courseField.setText("");
+        marksField.setText("");
+        searchField.setText("");
+        table.clearSelection();
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(StudentDashboard::new);
+    }
+}
+
+
+
+4. Run the GUI application
+Compile all Java files, including the new GUI file:
+javac -cp "lib/*" -d out src/model/Student.java src/database/DBConnection.java src/dao/StudentDAO.java src/controller/StudentController.java src/gui/StudentDashboard.java
+
+
+Run:
+java -cp "out;lib/*" gui.StudentDashboard
+
+
+5. Test your GUI
+- Add a student.
+- Select a student from the table.
+- Update their details.
+- Search using student ID.
+- Delete a student.
+- Restart the application and verify that records remain in MySQL.
